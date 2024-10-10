@@ -1,3 +1,12 @@
+# Pullup branch YO3GND
+
+If you pulled this branch, you presumably want the version that uses the ATtiny85/Digispark internal pull-ups. The wiring is therefore slightly different from the original: the paddle inputs are on `P0` and `P2`, idle state is `HIGH`, and a closure to ground reads as active. This is less elegant on paper than the external pull-down version, but rather more convenient in practice. Needless to say, the external pull-down resistors are no longer required; just wire the paddle directly to `P0` and `P2`, and do remember the common connection to ground.
+
+If you want to use this branch - or indeed the original one - with a straight key, simply wire it to either the dit or the dah input. Vail is perfectly content to treat either `x` or `z` as straight-key input, and this device merely sends the corresponding key-down and key-up events as the contact opens and closes. There is therefore nothing to switch in firmware, no need to recompile, no need to start up in a special mode - which is just as well.
+
+The Digistump boards are, in fairness, a little trying to program: you press `Upload` in the Arduino IDE, wait for it to ask for the device, then unplug and replug the board quickly enough for Micronucleus to catch it before the bootloader loses interest and runs the old code instead. It is an ingenious arrangement, with an ATtiny85 contriving to speak USB in firmware rather than by any civilised hardware means, very much in the tradition of Igor Češko's early 2002-2003 AVR USB work, but it does leave rather little flash once the bootloader and software USB machinery have taken their share. Clever and cheap, certainly; comfortable for the developer, not especially.
+
+
 # MorsePaddle2USB
 
 ## Receiving and transmitting Morse code through the web
@@ -59,8 +68,5 @@ I have learned how to measure time and used this to change the "operation mode" 
 I definitely have to learn more and improve my code. I would be happy to get feedback and criticism. 
 
 Have fun!
-
-
-
 
 
