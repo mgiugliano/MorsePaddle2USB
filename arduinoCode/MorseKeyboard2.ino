@@ -5,9 +5,8 @@
     
     Pin connections for Digispark ATTiny85 with microUSB
 
-    P0 = (INPUT) paddle left lever, dah  - pushbutton (connected to a 10 KOhm resistor to GND when OFF, and to 5V when ON)
-    P1 = (INPUT) paddle right lever, dit - pushbutton (connected to a 10 KOhm resistor to GND when OFF, and to 5V when ON)
-    P2 = (INPUT) dipswicth               -            (connected to a 10 KOhm resistor to GND when OFF, and to 5V when ON)
+    P0 = (INPUT) paddle left lever, dah  - pushbutton (uses the internal pull-up, connected to GND when ON)
+    P2 = (INPUT) paddle right lever, dit - pushbutton (uses the internal pull-up, connected to GND when ON)
 
     Michele Giugliano, 30th January 2021
 
@@ -20,9 +19,8 @@
 
 //----------------------------------------------------------------------------------------------------------
 //inputs (entirely depend on the actual wiring of the prototype I built)
-const int DIT = 0;            // pin 0 - paddle right level contact (dit)
-const int DAH = 1;            // pin 1 - paddle left lever contact (dah)
-const int S   = 2;            // pin 2 - dip switch
+const int DAH = 0;            // pin 0 - paddle left lever contact (dah)
+const int DIT = 2;            // pin 2 - paddle right lever contact (dit)
 
 //setup (emulated) keyboard key-press characters (default for vail.woozle.org)
 int DIT_key;                  // Contains the hex code of the key to be used for a dit..
@@ -40,14 +38,11 @@ const unsigned long LongInterval = 5000; // Amount of millsecond to wait until "
 
 void setup() {
     // Paddle contacts inputs
-    pinMode(DIT, INPUT);  // DIT to INPUT
-    pinMode(DAH, INPUT);  // DAH to INPUT
+    pinMode(DIT, INPUT_PULLUP);  // DIT to INPUT_PULLUP
+    pinMode(DAH, INPUT_PULLUP);  // DAH to INPUT_PULLUP
 
-    // Dip-switch input
-    pinMode(S,   INPUT);  // S   to INPUT
-
-    previous_DIT_state = LOW;  // Init for DIT (past) state
-    previous_DAH_state = LOW;  // Init for DAH (past) state
+    previous_DIT_state = HIGH;  // Init for DIT (past) state
+    previous_DAH_state = HIGH;  // Init for DAH (past) state
     
     // For: vail.woozle.org
     DAH_key = 0x1D; // z
@@ -109,21 +104,21 @@ void long_press_DAH() {
 
 void paddle() {
   // Paddles lever can be "at rest"... so none pressed: -----------------------------------------
-   if (digitalRead(DAH) == LOW && digitalRead(DIT) == LOW) {
+   if (digitalRead(DAH) == HIGH && digitalRead(DIT) == HIGH) {
           DigiKeyboard.sendKeyPress(0); 
 
-          if (previous_DIT_state == HIGH)
-            previous_DIT_state = LOW;
-          if (previous_DAH_state == HIGH)
-            previous_DAH_state = LOW;
+          if (previous_DIT_state == LOW)
+            previous_DIT_state = HIGH;
+          if (previous_DAH_state == LOW)
+            previous_DAH_state = HIGH;
    }
   //---------------------------------------------------------------------------------------------
   // The DAH lever (only) is pressed:
-   if (digitalRead(DAH) == HIGH && digitalRead(DIT) == LOW) {
+   if (digitalRead(DAH) == LOW && digitalRead(DIT) == HIGH) {
           DigiKeyboard.sendKeyPress(DAH_key); 
-          if (previous_DAH_state == LOW)
+          if (previous_DAH_state == HIGH)
             {
-            previous_DAH_state = HIGH;
+            previous_DAH_state = LOW;
             StartTime_DAH = millis();  // Take current time at first lever press...
             }
 
@@ -136,11 +131,11 @@ void paddle() {
    }
   //---------------------------------------------------------------------------------------------
   // The DIT lever (only) is pressed:
-   if (digitalRead(DAH) == LOW && digitalRead(DIT) == HIGH) {
+   if (digitalRead(DAH) == HIGH && digitalRead(DIT) == LOW) {
           DigiKeyboard.sendKeyPress(DIT_key); 
-          if (previous_DIT_state == LOW)
+          if (previous_DIT_state == HIGH)
             {
-            previous_DIT_state = HIGH;
+            previous_DIT_state = LOW;
             StartTime_DIT = millis();  // Take current time at first lever press...
             }
 
@@ -153,9 +148,8 @@ void paddle() {
    }
   //---------------------------------------------------------------------------------------------
   // Both DIT and DAH levers are pressed:
-   if (digitalRead(DAH) == HIGH && digitalRead(DIT) == HIGH) {
+   if (digitalRead(DAH) == LOW && digitalRead(DIT) == LOW) {
           DigiKeyboard.sendKeyPress(DIT_key, DAH_key);     // Tested fine with a Bencher paddle!
    }
   //---------------------------------------------------------------------------------------------
 } // paddle()
-
